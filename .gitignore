@@ -1,0 +1,11 @@
+# Python
+*.pyc
+*.egg-info
+__pycache__
+build
+dist
+.venv
+
+# Tools
+.pytest_cache
+.ruff_cache
