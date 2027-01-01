@@ -36,6 +36,7 @@ CLIENTS: dict[str, type[Client]] = {
     "PROJECT_ZOMBOID": aiogsqc.ProjectZomboidClient,
     "SEVEN_DAYS_TO_DIE": aiogsqc.SevenDaysToDieClient,
     "SONS_OF_THE_FOREST": aiogsqc.SonsOfTheForestClient,
+    "SPACE_STATION_14": aiogsqc.SpaceStation14Client,
     "STARBOUND": aiogsqc.StarboundClient,
     "STARMADE": aiogsqc.StarMadeClient,
     "UNTURNED": aiogsqc.UnturnedClient,
