@@ -2,6 +2,12 @@
 
 Fully typed, asynchronous game server query clients for Python.
 
+## Installation
+
+```sh
+pip install aiogsqc
+```
+
 ## Usage
 
 ```python
