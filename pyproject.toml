@@ -31,7 +31,9 @@ classifiers = [
 ]
 
 [project.urls]
+homepage = "https://github.com/DoctorJohn/aiogsqc"
 repository = "https://github.com/DoctorJohn/aiogsqc"
+documentation = "https://github.com/DoctorJohn/aiogsqc"
 
 [dependency-groups]
 dev = [
