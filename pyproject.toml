@@ -56,6 +56,7 @@ extend-select = ["I", "UP"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+addopts = "--cov=aiogsqc --cov-report term-missing --cov-report html"
 markers = [
     "integration: queries a real game server, configured via AIOGSQC_* environment variables",
 ]
