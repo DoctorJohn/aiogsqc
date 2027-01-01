@@ -8,8 +8,9 @@ from aiogsqc.result import QueryResult
 class ValheimClient(ValveClient):
     """Valheim.
 
-    Only servers started with ``-public 1`` answer queries, the query port is the
-    game port + 1. Crossplay servers always report 0 players.
+    The query port is the game port + 1. Servers answer queries by default, but not
+    when started with ``-public 0``. Crossplay servers always report 0 players, the
+    included start script enables crossplay with ``-crossplay``.
 
     Valheim reports a placeholder version and repeats the server name as the map,
     so the version is taken from the ``g`` keyword and the map is left empty.

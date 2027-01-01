@@ -48,7 +48,7 @@ The `query()` method returns a `QueryResult` with fields shared by all clients.
 Additional data delivered by the underlying query protocol can be accessed through `raw`.
 
 | Field                   | Description                               |
-|-------------------------|-------------------------------------------|
+| ----------------------- | ----------------------------------------- |
 | `name`                  | Server name                               |
 | `description`           | Server description or message of the day  |
 | `map`                   | Map, level or world                       |
@@ -68,7 +68,7 @@ Querying a game server may raise a `QueryError` such as `QueryTimeoutError`, `Qu
 ## Supported games
 
 | Game                   | Client                           | Protocol             | Default port | Player names |
-|------------------------|----------------------------------|----------------------|--------------|--------------|
+| ---------------------- | -------------------------------- | -------------------- | ------------ | ------------ |
 | 7 Days to Die          | `SevenDaysToDieClient`           | Valve A2S (+ telnet) | 26900        | with telnet  |
 | Abiotic Factor         | `AbioticFactorClient`            | Valve A2S            | 27015        | yes          |
 | ARK: Survival Evolved  | `ArkSurvivalEvolvedClient`       | Valve A2S            | 27015        | yes          |
@@ -96,51 +96,267 @@ Querying a game server may raise a `QueryError` such as `QueryTimeoutError`, `Qu
 | Veloren                | `VelorenClient`                  | Veloren query server | 14006        | no           |
 | Vintage Story          | `VintageStoryMasterClient`       | Master server        | 42420        | no           |
 
-### Game notes
+### Setup
 
-Some servers need extra setup before they can be queried:
+Most game servers can be queried with their default settings.
+However, the following games require some additional setup steps.
 
-- **7 Days to Die**: player names require telnet access,
-  `SevenDaysToDieClient(host, telnet_password="...", telnet_port=8081)`.
-- **Core Keeper**: requires the `-port` launch option, queries are answered on that
-  port + 1. Without `-port`, the server opens no query port.
-- **Don't Starve Together**: only servers listed online in Klei's lobby can be looked
-  up, by their public address.
-- **Factorio**: `FactorioClient(host, port, password="...")` requires RCON, enabled
-  with `--rcon-port` and `--rcon-password`. Without RCON access,
-  `FactorioMasterClient` looks up public servers by their public address.
-- **Hytale**: requires Nitrado's [WebServer](https://github.com/nitrado/hytale-plugin-webserver)
-  and [Query](https://github.com/nitrado/hytale-plugin-query) plugins, queried on the game
-  port + 3. Grant `nitrado.query.web.read.basic`, for player names also
-  `nitrado.query.web.read.players` and for the map `nitrado.query.web.read.universe`, to
-  the `ANONYMOUS` group or to a service account passed as `username` and `password`. The
-  default self-signed certificate requires `verify_tls=False`.
-- **Minecraft: Java**: `MinecraftJavaQueryClient` lists all players and requires
-  `enable-query=true` in `server.properties`.
-- **Minecraft: Bedrock**: servers using the NetherNet transport, the default of recent
-  versions, are queried on UDP 7551, which must be reachable as well.
-- **Palworld**: requires `RESTAPIEnabled=True`, pass the `AdminPassword` as `password`.
-- **Space Station 14**: active admins are missing from the player count unless
-  `admin.admins_count_in_playercount` in `server_config.toml` is enabled.
-- **Starbound**: requires `"runQueryServer": true` in `storage/starbound_server.config`.
-- **Unturned**: current servers answer on the game port, older ones on the game
-  port + 1.
-- **V Rising**: requires `"ListOnSteam": true` in `ServerHostSettings.json`.
-- **Valheim**: requires `-public 1`. Crossplay servers always report 0 players.
-- **Veloren**: enabled by default on new servers, older ones need
-  `query_address: Some("0.0.0.0:14006")` in `settings.ron`.
-- **Vintage Story**: requires `Advertise` to be enabled, servers are looked up on the
-  official master server by their public address.
+#### 7 Days to Die
 
-## Supported Protocols
+Servers can be queried by default, but only reveal player names through telnet, which requires a password.
+Set `TelnetPassword` in `serverconfig.xml`, located in the installation directory of the server:
+
+```xml
+<property name="TelnetPassword" value="secret"/>
+```
+
+Then pass the password to the client, and the `TelnetPort` if it was changed:
+
+```python
+import asyncio
+
+from aiogsqc import SevenDaysToDieClient
+
+
+async def main():
+    client = SevenDaysToDieClient(
+        "127.0.0.1",
+        telnet_password="secret",
+        telnet_port=8081,
+    )
+    result = await client.query()
+    print(result.players)
+
+
+asyncio.run(main())
+```
+
+#### Core Keeper
+
+Servers only open a query port when started with the `-port` argument.
+The query port is the specified port + 1, so start the server with `-port 1234` to match the default port of the client.
+
+#### Don't Starve Together
+
+Servers are looked up in Klei's public server list.
+Pass the public IP address of the server to the client, even if the server runs on the same machine or network:
+
+```python
+import asyncio
+
+from aiogsqc import DontStarveTogetherMasterClient
+
+
+async def main():
+    client = DontStarveTogetherMasterClient("203.0.113.10")
+    result = await client.query()
+    print(result.name, result.player_count, result.max_players)
+
+
+asyncio.run(main())
+```
+
+#### Factorio (RCON)
+
+`FactorioClient` queries servers through RCON, which is disabled by default.
+Start the server with `--rcon-port 27015` and `--rcon-password secret`, then pass both values to the client:
+
+```python
+import asyncio
+
+from aiogsqc import FactorioClient
+
+
+async def main():
+    client = FactorioClient("127.0.0.1", 27015, password="secret")
+    result = await client.query()
+    print(result.name, result.player_count, result.max_players)
+
+
+asyncio.run(main())
+```
+
+#### Factorio (Master)
+
+`FactorioMasterClient` works without RCON, but only finds servers listed in the public server browser.
+To list a server, set the following values in the file passed to it with `--server-settings`.
+A template is located at `data/server-settings.example.json` in the installation directory of the server.
+
+```json
+{
+  "visibility": { "public": true },
+  "username": "<factorio.com username>",
+  "token": "<factorio.com token>"
+}
+```
+
+Then pass the public IP address of the server to the client, even if the server runs on the same machine or network:
+
+```python
+import asyncio
+
+from aiogsqc import FactorioMasterClient
+
+
+async def main():
+    client = FactorioMasterClient("203.0.113.10")
+    result = await client.query()
+    print(result.name, result.player_count, result.max_players)
+
+
+asyncio.run(main())
+```
+
+#### Hytale
+
+Servers need Nitrado's [WebServer](https://github.com/nitrado/hytale-plugin-webserver) and [Query](https://github.com/nitrado/hytale-plugin-query) plugins.
+Copy both JAR files into the `mods` directory of the server, then allow anonymous queries by adding the following group to `permissions.json`, located in the server directory:
+
+```json
+{
+  "groups": {
+    "ANONYMOUS": [
+      "nitrado.query.web.read.basic",
+      "nitrado.query.web.read.players",
+      "nitrado.query.web.read.universe"
+    ]
+  }
+}
+```
+
+The `players` permission is only needed for player names, the `universe` permission only for the map.
+
+The web server listens on the game port + 3 and uses a self-signed certificate by default, so certificate verification needs to be disabled in the client:
+
+```python
+import asyncio
+
+from aiogsqc import HytaleClient
+
+
+async def main():
+    client = HytaleClient("127.0.0.1", verify_tls=False)
+    result = await client.query()
+    print(result.name, result.player_count, result.max_players)
+
+
+asyncio.run(main())
+```
+
+To keep the data private, grant the permissions to a [service account](https://github.com/nitrado/hytale-plugin-webserver/blob/main/docs/admin/service-accounts.md) instead of the `ANONYMOUS` group.
+Then pass its full name, such as `serviceaccount.example`, and its password to the client as `username` and `password`.
+
+#### Minecraft: Java (Query)
+
+`MinecraftJavaQueryClient` returns all players instead of just a sample like `MinecraftJavaClient`, but requires the following in `server.properties`, located in the server directory:
+
+```properties
+enable-query=true
+```
+
+#### Palworld
+
+Servers are queried through their REST API, which is disabled by default.
+Set `AdminPassword` and `RESTAPIEnabled` in `PalWorldSettings.ini`, located in `Pal/Saved/Config/LinuxServer` or `Pal/Saved/Config/WindowsServer` in the installation directory of the server.
+If the file is empty, copy the contents of `DefaultPalWorldSettings.ini` from the installation directory first.
+
+```ini
+[/Script/Pal.PalGameWorldSettings]
+OptionSettings=(...,AdminPassword="secret",...,RESTAPIEnabled=True,...)
+```
+
+Then pass the admin password to the client:
+
+```python
+import asyncio
+
+from aiogsqc import PalworldClient
+
+
+async def main():
+    client = PalworldClient("127.0.0.1", password="secret")
+    result = await client.query()
+    print(result.name, result.player_count, result.max_players)
+
+
+asyncio.run(main())
+```
+
+#### Space Station 14
+
+Servers can be queried by default, but leave active admins out of the player count.
+To include them, set the following in `server_config.toml`, located next to the server executable:
+
+```toml
+[admin]
+admins_count_in_playercount = true
+```
+
+#### Starbound
+
+The query server is disabled by default.
+Enable it in `storage/starbound_server.config`, located in the installation directory of the server:
+
+```json
+{
+  "runQueryServer": true
+}
+```
+
+#### V Rising
+
+Servers only answer queries when listed on Steam, which is disabled by default.
+Enable it in `ServerHostSettings.json`, located in the `Settings` directory of the path passed to the server with `-persistentDataPath`, which defaults to `%USERPROFILE%\AppData\LocalLow\Stunlock Studios\VRisingServer`:
+
+```json
+{
+  "ListOnSteam": true
+}
+```
+
+#### Valheim
+
+Crossplay servers always report 0 players.
+To get the actual player count, remove the `-crossplay` argument, which the `start_server.sh` script included in the Valheim server files sets by default.
+However, without the `-crossplay` argument, only Steam users can join the server.
+
+#### Vintage Story
+
+Servers are looked up on the official master server, but are not listed there by default.
+Enable it in `serverconfig.json`, located in the data directory of the server:
+
+```json
+{
+  "AdvertiseServer": true
+}
+```
+
+Then pass the public IP address of the server to the client, even if the server runs on the same machine or network:
+
+```python
+import asyncio
+
+from aiogsqc import VintageStoryMasterClient
+
+
+async def main():
+    client = VintageStoryMasterClient("203.0.113.10")
+    result = await client.query()
+    print(result.name, result.player_count, result.max_players)
+
+
+asyncio.run(main())
+```
+
+## Supported protocols
 
 Protocol base classes are available too, for games not explicitly supported yet.
 
-| Protocol  | Client            |
-|-----------|-------------------|
-| GameSpy 4 | `GameSpy4Client`  |
-| RCON      | `RconClient`      |
-| Valve A2S | `ValveClient`     |
+| Protocol  | Client           |
+| --------- | ---------------- |
+| GameSpy 4 | `GameSpy4Client` |
+| RCON      | `RconClient`     |
+| Valve A2S | `ValveClient`    |
 
 ## Development
 

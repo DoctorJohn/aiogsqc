@@ -52,7 +52,7 @@ class VelorenRaw:
 class VelorenClient(Client[VelorenRaw]):
     """Veloren, queried through the built-in query server.
 
-    Enabled by default for new servers, older ones need ``query_address`` in
+    Enabled by default, unless ``query_address`` is set to ``None`` in
     ``userdata/server/server_config/settings.ron``. Veloren does not report the
     server name or player names.
     """
