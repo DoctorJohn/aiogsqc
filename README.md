@@ -22,7 +22,7 @@ asyncio.run(main())
 ### Results
 
 The `query()` method returns a `QueryResult` with fields shared by all clients.
-Additional data delivered by the underlying query protocol can be accesses through `raw`.
+Additional data delivered by the underlying query protocol can be accessed through `raw`.
 
 | Field                   | Description                               |
 |-------------------------|-------------------------------------------|
