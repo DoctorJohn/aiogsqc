@@ -26,15 +26,17 @@ async def fetch(
     timeout: float,
     headers: Mapping[str, str] | None = None,
     auth: tuple[str, str] | None = None,
+    verify: bool = True,
 ) -> httpx.Response:
     """Send a GET request, raising aiogsqc errors if the request fails.
 
+    :param verify: Verify the TLS certificate of the server.
     :raises httpx.HTTPStatusError: The server answered with a non 2xx status. What a
         status means depends on the game, so callers convert it to an aiogsqc error.
     """
     try:
         async with httpx.AsyncClient(
-            timeout=timeout, headers={"User-Agent": _USER_AGENT}
+            timeout=timeout, headers={"User-Agent": _USER_AGENT}, verify=verify
         ) as client:
             response = await client.get(url, headers=headers, auth=auth)
     except httpx.TimeoutException as error:

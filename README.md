@@ -79,6 +79,7 @@ Querying a game server may raise a `QueryError` such as `QueryTimeoutError`, `Qu
 | Euro Truck Simulator 2 | `EuroTruckSimulator2Client`      | Valve A2S            | 27016        | yes          |
 | Factorio               | `FactorioClient`                 | RCON                 | 27015        | yes          |
 | Factorio               | `FactorioMasterClient`           | Matchmaking server   | 34197        | yes          |
+| Hytale                 | `HytaleClient`                   | Nitrado Query plugin | 5523         | yes          |
 | Mindustry              | `MindustryClient`                | arc-net discovery    | 6567         | no           |
 | Minecraft: Bedrock     | `MinecraftBedrockClient`         | RakNet / NetherNet   | 19132 / 7551 | no           |
 | Minecraft: Java        | `MinecraftJavaClient`            | Server List Ping     | 25565        | sample       |
@@ -108,6 +109,12 @@ Some servers need extra setup before they can be queried:
 - **Factorio**: `FactorioClient(host, port, password="...")` requires RCON, enabled
   with `--rcon-port` and `--rcon-password`. Without RCON access,
   `FactorioMasterClient` looks up public servers by their public address.
+- **Hytale**: requires Nitrado's [WebServer](https://github.com/nitrado/hytale-plugin-webserver)
+  and [Query](https://github.com/nitrado/hytale-plugin-query) plugins, queried on the game
+  port + 3. Grant `nitrado.query.web.read.basic`, for player names also
+  `nitrado.query.web.read.players` and for the map `nitrado.query.web.read.universe`, to
+  the `ANONYMOUS` group or to a service account passed as `username` and `password`. The
+  default self-signed certificate requires `verify_tls=False`.
 - **Minecraft: Java**: `MinecraftJavaQueryClient` lists all players and requires
   `enable-query=true` in `server.properties`.
 - **Minecraft: Bedrock**: servers using the NetherNet transport, the default of recent
