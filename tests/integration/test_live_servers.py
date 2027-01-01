@@ -2,7 +2,8 @@
 
 Each test is skipped unless its environment variable points at a running server,
 for example ``AIOGSQC_MINECRAFT_JAVA=127.0.0.1:25565``. Clients that need
-credentials read them from ``AIOGSQC_<NAME>_PASSWORD``.
+credentials read them from ``AIOGSQC_<NAME>_PASSWORD``, and Hytale additionally from
+``AIOGSQC_HYTALE_USERNAME``.
 """
 
 import os
@@ -28,6 +29,7 @@ CLIENTS: dict[str, type[Client]] = {
     "EURO_TRUCK_SIMULATOR_2": aiogsqc.EuroTruckSimulator2Client,
     "FACTORIO": aiogsqc.FactorioClient,
     "FACTORIO_MASTER": aiogsqc.FactorioMasterClient,
+    "HYTALE": aiogsqc.HytaleClient,
     "MINDUSTRY": aiogsqc.MindustryClient,
     "MINECRAFT_BEDROCK": aiogsqc.MinecraftBedrockClient,
     "MINECRAFT_JAVA": aiogsqc.MinecraftJavaClient,
@@ -55,6 +57,10 @@ def make_client(name: str) -> Client:
     kwargs: dict[str, Any] = {}
     if name in PASSWORD_CLIENTS:
         kwargs["password"] = os.environ.get(f"AIOGSQC_{name}_PASSWORD", "")
+    if name == "HYTALE":
+        kwargs["username"] = os.environ.get("AIOGSQC_HYTALE_USERNAME")
+        kwargs["password"] = os.environ.get("AIOGSQC_HYTALE_PASSWORD")
+        kwargs["verify_tls"] = False
     factory: Callable[..., Client] = CLIENTS[name]
     return factory(host, int(port) if port else None, **kwargs)
 

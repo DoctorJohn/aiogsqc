@@ -1,6 +1,7 @@
 """Fake UDP and TCP servers running on localhost."""
 
 import asyncio
+import ssl
 from collections.abc import AsyncGenerator, Awaitable, Callable, Iterable
 from contextlib import asynccontextmanager
 from typing import cast
@@ -41,7 +42,9 @@ async def run_udp_server(
 
 
 @asynccontextmanager
-async def run_tcp_server(handler: TcpHandler) -> AsyncGenerator[int]:
+async def run_tcp_server(
+    handler: TcpHandler, *, tls: ssl.SSLContext | None = None
+) -> AsyncGenerator[int]:
     """Run a fake TCP server, yielding its port."""
 
     async def run_handler(
@@ -54,7 +57,7 @@ async def run_tcp_server(handler: TcpHandler) -> AsyncGenerator[int]:
         finally:
             writer.close()
 
-    server = await asyncio.start_server(run_handler, "127.0.0.1", 0)
+    server = await asyncio.start_server(run_handler, "127.0.0.1", 0, ssl=tls)
     try:
         yield server.sockets[0].getsockname()[1]
     finally:

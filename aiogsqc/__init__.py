@@ -25,6 +25,7 @@ from aiogsqc.games.factorio import (
     FactorioMasterRaw,
     FactorioRconRaw,
 )
+from aiogsqc.games.hytale import HytaleClient, HytaleRaw
 from aiogsqc.games.mindustry import MindustryClient, MindustryRaw
 from aiogsqc.games.minecraft_bedrock import (
     MinecraftBedrockClient,
@@ -74,6 +75,8 @@ __all__ = [
     "FactorioRconRaw",
     "GameSpy4Client",
     "GameSpy4Raw",
+    "HytaleClient",
+    "HytaleRaw",
     "MindustryClient",
     "MindustryRaw",
     "MinecraftBedrockClient",
