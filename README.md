@@ -1,5 +1,22 @@
 # AIOGSQC
 
+[![Versions][versions-image]][versions-url]
+[![PyPI][pypi-image]][pypi-url]
+[![Downloads][downloads-image]][downloads-url]
+[![Codecov][codecov-image]][codecov-url]
+[![License][license-image]][license-url]
+
+[versions-image]: https://img.shields.io/pypi/pyversions/aiogsqc
+[versions-url]: https://github.com/DoctorJohn/aiogsqc/blob/main/pyproject.toml
+[pypi-image]: https://img.shields.io/pypi/v/aiogsqc
+[pypi-url]: https://pypi.org/project/aiogsqc/
+[downloads-image]: https://img.shields.io/pypi/dm/aiogsqc
+[downloads-url]: https://pypistats.org/packages/aiogsqc
+[codecov-image]: https://codecov.io/gh/DoctorJohn/aiogsqc/branch/main/graph/badge.svg
+[codecov-url]: https://codecov.io/gh/DoctorJohn/aiogsqc
+[license-image]: https://img.shields.io/pypi/l/aiogsqc
+[license-url]: https://github.com/DoctorJohn/aiogsqc/blob/main/LICENSE
+
 Fully typed, asynchronous game server query clients for Python.
 
 ## Usage
