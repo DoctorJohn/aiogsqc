@@ -42,6 +42,7 @@ from aiogsqc.games.palworld import PalworldClient, PalworldRaw
 from aiogsqc.games.project_zomboid import ProjectZomboidClient
 from aiogsqc.games.seven_days_to_die import SevenDaysToDieClient, SevenDaysToDieRaw
 from aiogsqc.games.sons_of_the_forest import SonsOfTheForestClient
+from aiogsqc.games.space_station_14 import SpaceStation14Client, SpaceStation14Raw
 from aiogsqc.games.starbound import StarboundClient
 from aiogsqc.games.starmade import StarMadeClient, StarMadeRaw
 from aiogsqc.games.unturned import UnturnedClient
@@ -99,6 +100,8 @@ __all__ = [
     "SevenDaysToDieClient",
     "SevenDaysToDieRaw",
     "SonsOfTheForestClient",
+    "SpaceStation14Client",
+    "SpaceStation14Raw",
     "StarMadeClient",
     "StarMadeRaw",
     "StarboundClient",

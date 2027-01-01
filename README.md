@@ -86,6 +86,7 @@ Querying a game server may raise a `QueryError` such as `QueryTimeoutError`, `Qu
 | Palworld               | `PalworldClient`                 | REST API             | 8212         | yes          |
 | Project Zomboid        | `ProjectZomboidClient`           | Valve A2S            | 16261        | yes          |
 | Sons of the Forest     | `SonsOfTheForestClient`          | Valve A2S            | 27016        | yes          |
+| Space Station 14       | `SpaceStation14Client`           | HTTP (status API)    | 1212         | no           |
 | Starbound              | `StarboundClient`                | Valve A2S            | 21025        | yes          |
 | StarMade               | `StarMadeClient`                 | StarMade server info | 4242         | no           |
 | Unturned               | `UnturnedClient`                 | Valve A2S            | 27015        | yes          |
@@ -112,6 +113,8 @@ Some servers need extra setup before they can be queried:
 - **Minecraft: Bedrock**: servers using the NetherNet transport, the default of recent
   versions, are queried on UDP 7551, which must be reachable as well.
 - **Palworld**: requires `RESTAPIEnabled=True`, pass the `AdminPassword` as `password`.
+- **Space Station 14**: active admins are missing from the player count unless
+  `admin.admins_count_in_playercount` in `server_config.toml` is enabled.
 - **Starbound**: requires `"runQueryServer": true` in `storage/starbound_server.config`.
 - **Unturned**: current servers answer on the game port, older ones on the game
   port + 1.
